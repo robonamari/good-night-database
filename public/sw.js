@@ -70,18 +70,8 @@ self.addEventListener("install", (event) => {
             cachedResponse = await oldCache.match(url);
             if (cachedResponse) break;
           }
-          const headers = new Headers();
-          const etag = cachedResponse?.headers.get("ETag");
-          if (etag) {
-            headers.set("If-None-Match", etag);
-          }
-          const response = await fetch(url, {
-            headers,
-            cache: "no-store",
-          });
-          if (response.status === 304 && cachedResponse) {
-            await cache.put(url, cachedResponse);
-          } else if (response.ok) {
+          const response = await fetch(url);
+          if (response.ok) {
             await cache.put(url, response);
           } else {
             throw new Error(`Failed to fetch ${url}: ${response.status}`);
